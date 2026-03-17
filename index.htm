@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบตรวจสอบการจราจรหน้าปั๊มน้ำมัน - by Alieninburi</title>
+  <style>
+    body { margin: 0; padding: 0; font-family: sans-serif; }
+    #map { height: 100vh; width: 100%; }
+    .header {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.9);
+      padding: 10px 20px;
+      border-radius: 8px;
+      z-index: 1;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+  </style>
+  <script src="https://maps.googleapis.com/maps/api/js?key=ใส่_API_KEY_ของคุณที่นี่&libraries=places&callback=initMap" async defer></script>
+  <script>
+    let map;
+    function initMap() {
+      // พิกัดศูนย์กลาง อ.อินทร์บุรี จ.สิงห์บุรี
+      const inburiCenter = { lat: 14.9965, lng: 100.3259 };
+
+      // สร้างแผนที่
+      map = new google.maps.Map(document.getElementById("map"), {
+        center: inburiCenter,
+        zoom: 13,
+        mapTypeId: 'roadmap',
+      });
+
+      // เปิด Layer แสดงการจราจรแบบ Real-time
+      const trafficLayer = new google.maps.TrafficLayer();
+      trafficLayer.setMap(map);
+
+      // ค้นหาปั๊มน้ำมันในรัศมี 10 กิโลเมตร
+      const request = {
+        location: inburiCenter,
+        radius: '10000', 
+        type: ['gas_station']
+      };
+
+      const service = new google.maps.places.PlacesService(map);
+      service.nearbySearch(request, (results, status) => {
+        if (status === google.maps.places.PlacesServiceStatus.OK && results) {
+          for (let i = 0; i < results.length; i++) {
+            createMarker(results[i]);
+          }
+        }
+      });
+    }
+
+    // ฟังก์ชันปักหมุดปั๊มน้ำมัน
+    function createMarker(place) {
+      new google.maps.Marker({
+        map,
+        position: place.geometry.location,
+        title: place.name,
+        icon: "https://maps.google.com/mapfiles/kml/pal2/icon47.png" // ใช้ไอคอนปั๊มน้ำมันของ Google
+      });
+    }
+  </script>
+</head>
+<body>
+  <div class="header">
+    <h3>สภาพการจราจรปั๊มน้ำมัน อินทร์บุรี</h3>
+    <p style="font-size: 14px; margin: 0;">เส้นสีแดง/แดงเข้ม = รถหนาแน่น</p>
+  </div>
+  <div id="map"></div>
+</body>
+</html>
